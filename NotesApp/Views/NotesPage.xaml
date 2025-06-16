@@ -1,27 +1,49 @@
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:converters="clr-namespace:NotesApp.Converters"
-             x:Class="NotesApp.Views.NotesPage"  
+             x:Class="NotesApp.Views.NotesPage"
              Title="Notes">
     <ContentPage.Resources>
         <ResourceDictionary>
             <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
         </ResourceDictionary>
     </ContentPage.Resources>
-    <StackLayout>
-        <CollectionView ItemsSource="{Binding Notes}">
+
+    <Grid Padding="15">
+        <!-- Header with Search Bar -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackLayout Orientation="Horizontal" Grid.Row="0" Padding="5">
+            <Entry Placeholder="Search Notes" WidthRequest="250" HeightRequest="40"/>
+            <Image Source="search_icon.png" WidthRequest="30" HeightRequest="30"/>
+        </StackLayout>
+
+        <!-- Notes Collection -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Notes}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Frame Padding="10">
+                    <Frame Padding="10" CornerRadius="12" HasShadow="True">
                         <StackLayout>
-                            <Label Text="{Binding Title}" FontSize="20" />
-                            <Image Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="100" />
-                            <Label Text="{Binding Content}" FontSize="14" LineBreakMode="WordWrap" />
+                            <Label Text="{Binding Title}" FontSize="22" FontAttributes="Bold"/>
+                            <Image Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" 
+                                   HeightRequest="150" WidthRequest="250"/>
+                            <Label Text="{Binding Content}" FontSize="16" LineBreakMode="WordWrap"/>
                         </StackLayout>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-        <Button Text="Add Note" Command="{Binding NavigateToCreateNoteCommand}" />
-    </StackLayout>
+
+        <!-- Floating Add Note Icon -->
+        <Image Source="add_icon.png" 
+               WidthRequest="60" HeightRequest="60"
+               HorizontalOptions="End" VerticalOptions="End">
+            <Image.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding NavigateToCreateNoteCommand}" />
+            </Image.GestureRecognizers>
+        </Image>
+    </Grid>
 </ContentPage>

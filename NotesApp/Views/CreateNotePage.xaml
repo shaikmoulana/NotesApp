@@ -7,11 +7,29 @@
             <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
         </ResourceDictionary>
     </ContentPage.Resources>
-    <StackLayout Padding="10">
-        <Entry Placeholder="Title" Text="{Binding NewNote.Title}" />
-        <Editor Placeholder="Content" Text="{Binding NewNote.Content}" />
-        <Button Text="Select Image" Command="{Binding SelectImageCommand}" />
-        <Image Source="{Binding NewNote.Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="100" />
-        <Button Text="Save Note" Command="{Binding SaveNoteCommand}" />
+
+    <StackLayout Padding="15" Spacing="10">
+        <Entry Placeholder="Title" Text="{Binding NewNote.Title}" FontSize="20"/>
+        <Editor Placeholder="Content" Text="{Binding NewNote.Content}" FontSize="16" HeightRequest="150"/>
+
+        <!-- Image Placeholder with Embedded "+" Icon -->
+        <Grid>
+            <Image Source="{Binding NewNote.Image, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                   HeightRequest="150" WidthRequest="250" BackgroundColor="LightGray"/>
+            <Image Source="add_icon.png" WidthRequest="40" HeightRequest="40"
+                   HorizontalOptions="Center" VerticalOptions="Center">
+                <Image.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectImageCommand}" />
+                </Image.GestureRecognizers>
+            </Image>
+        </Grid>
+
+        <!-- Floating Save Icon -->
+        <Image Source="save_icon.png" WidthRequest="50" HeightRequest="50"
+               HorizontalOptions="End">
+            <Image.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding SaveNoteCommand}" />
+            </Image.GestureRecognizers>
+        </Image>
     </StackLayout>
 </ContentPage>
