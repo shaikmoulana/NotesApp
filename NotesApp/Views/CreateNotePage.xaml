@@ -1,0 +1,17 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:NotesApp.Converters"
+             x:Class="NotesApp.Views.CreateNotePage">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <StackLayout Padding="10">
+        <Entry Placeholder="Title" Text="{Binding NewNote.Title}" />
+        <Editor Placeholder="Content" Text="{Binding NewNote.Content}" />
+        <Button Text="Select Image" Command="{Binding SelectImageCommand}" />
+        <Image Source="{Binding NewNote.Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="100" />
+        <Button Text="Save Note" Command="{Binding SaveNoteCommand}" />
+    </StackLayout>
+</ContentPage>
