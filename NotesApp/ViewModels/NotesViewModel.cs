@@ -47,4 +47,13 @@ public partial class NotesViewModel : BaseViewModel
         await _database.DeleteNoteAsync(note);
         Notes.Remove(note);
     }
+    partial void OnSelectedNoteChanged(Note? value)
+    {
+        if (value != null)
+        {
+            var navParams = new Dictionary<string, object> { { "note", value } };
+            Shell.Current.GoToAsync("NoteDetailsPage",true, navParams);
+            SelectedNote = null; // Reset selection
+        }
+    }
 }

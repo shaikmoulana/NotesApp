@@ -17,7 +17,8 @@ public static class MauiProgram
         builder.Services.AddTransient<CreateOrEditNoteViewModel>();
         builder.Services.AddTransient<NotesPage>();
         builder.Services.AddTransient<CreateOrEditNotePage>();
-
+        builder.Services.AddTransient<NoteDetailsViewModel>();
+        builder.Services.AddTransient<NoteDetailsPage>();
 
         // Register pages...
 

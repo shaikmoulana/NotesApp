@@ -1,0 +1,22 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:NotesApp.Converters"
+             x:Class="NotesApp.Views.NoteDetailsPage"
+             Title="Note Details">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <StackLayout Padding="20" Spacing="16">
+        <Label Text="{Binding Note.Title}" FontSize="24" FontAttributes="Bold"/>
+        <Image Source="{Binding Note.Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="200"/>
+        <Label Text="{Binding Note.Content}" FontSize="18"/>
+        <Label Text="{Binding Note.CreatedTime, StringFormat='{}{0:G}'}" FontSize="14" TextColor="Gray"/>
+        <ImageButton Source="edit_icon.png"
+                     Command="{Binding EditNoteCommand}"
+                     HorizontalOptions="End"
+                     HeightRequest="40"
+                     WidthRequest="40"/>
+    </StackLayout>
+</ContentPage>

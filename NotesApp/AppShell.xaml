@@ -7,5 +7,6 @@
 
     <ShellContent Title="Notes" Route="NotesPage" ContentTemplate="{DataTemplate views:NotesPage}" />
     <ShellContent Title="Create/Edit Note" Route="CreateOrEditNotePage" ContentTemplate="{DataTemplate views:CreateOrEditNotePage}" />
+    <ShellContent Title="Note Details" Route="NoteDetailsPage" ContentTemplate="{DataTemplate views:NoteDetailsPage}" />
 
 </Shell>

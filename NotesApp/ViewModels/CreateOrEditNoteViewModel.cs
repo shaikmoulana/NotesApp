@@ -11,7 +11,7 @@ using System.IO;
 
 namespace NotesApp.ViewModels
 {
-    public partial class CreateOrEditNoteViewModel : BaseViewModel
+    public partial class CreateOrEditNoteViewModel : BaseViewModel, IQueryAttributable
     {
         private readonly NotesDatabase _database;
         public IAsyncRelayCommand PickImageCommand { get; }
@@ -76,5 +76,13 @@ namespace NotesApp.ViewModels
                 // Optionally handle exceptions
             }
         }
+
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("note", out var noteObj) && noteObj is Note n)
+            Note = n;
+        else
+            Note = new Note();
+    }
     }
 }

@@ -2,23 +2,55 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:NotesApp.ViewModels"
              x:Class="NotesApp.Views.NotesPage"
+             xmlns:converters="clr-namespace:NotesApp.Converters"
              Title="Notes">
-    <StackLayout>
-        <CollectionView ItemsSource="{Binding Notes}" SelectionMode="Single" SelectedItem="{Binding SelectedNote}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Frame Padding="10" Margin="5">
-                        <StackLayout>
-                            <Label Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
-                            <Label Text="{Binding Content}" FontSize="16"/>
-                            <Label Text="{Binding CreatedTime, StringFormat='{}{0:G}'}" FontSize="12"/>
-                            <!-- Add image display if needed -->
-                            <Button Text="Delete" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotesViewModel}}, Path=DeleteNoteCommand}" CommandParameter="{Binding .}" />
-                        </StackLayout>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-        <Button Text="Add Note" Command="{Binding AddNoteCommand}" />
-    </StackLayout>
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <!-- Combine ScrollView and AbsoluteLayout into a single Content -->
+    <Grid>
+        <ScrollView>
+            <StackLayout>
+                <CollectionView ItemsSource="{Binding Notes}" SelectionMode="Single" SelectedItem="{Binding SelectedNote, Mode=TwoWay}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Padding="10" Margin="5">
+                                <StackLayout>
+                                    <Label Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
+                                    <Image Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="100"/>
+                                    <Label Text="{Binding Content}" FontSize="16"/>
+                                    <HorizontalStackLayout>
+                                    <Label Text="{Binding CreatedTime, StringFormat='{}{0:G}'}" FontSize="12"/>
+                                    <!-- Delete IconButton -->
+                                    <ImageButton Source="delete_icon.png"
+                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotesViewModel}}, Path=DeleteNoteCommand}"
+                                                 CommandParameter="{Binding .}"
+                                                 HorizontalOptions="End"
+                                                 HeightRequest="0"
+                                                 WidthRequest="480"/>
+                                        
+                                    </HorizontalStackLayout>
+
+                                </StackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+        </ScrollView>
+
+        <!-- Fixed Add Note Button -->
+        <ImageButton Source="add_icon.png"
+                     Command="{Binding AddNoteCommand}"
+                     AbsoluteLayout.LayoutBounds="1,1,1,1"
+                     AbsoluteLayout.LayoutFlags="PositionProportional"
+                     BackgroundColor="Transparent"
+                     VerticalOptions="End"
+                     HeightRequest="40"
+                 WidthRequest="40"
+                     HorizontalOptions="Center"/>
+    </Grid>
 </ContentPage>

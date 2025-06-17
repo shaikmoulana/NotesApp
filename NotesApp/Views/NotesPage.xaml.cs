@@ -15,4 +15,9 @@ public partial class NotesPage : ContentPage
         if (BindingContext is NotesViewModel vm)
             await vm.LoadNotesCommand.ExecuteAsync(null);
     }
+
+    private void ImageButton_SizeChanged(object sender, EventArgs e)
+    {
+
+    }
 }
