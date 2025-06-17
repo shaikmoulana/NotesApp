@@ -5,8 +5,7 @@
     xmlns:views="clr-namespace:NotesApp.Views"
     Title="NotesApp">
 
-    <ShellContent Title="Notes" ContentTemplate="{DataTemplate views:NotesPage}" />
-    <ShellContent Title="Create Note" Route="CreateNote" ContentTemplate="{DataTemplate views:CreateNotePage}" />
-    <ShellContent Title="Note Details" ContentTemplate="{DataTemplate views:NoteDetailsPage}" />
+    <ShellContent Title="Notes" Route="NotesPage" ContentTemplate="{DataTemplate views:NotesPage}" />
+    <ShellContent Title="Create/Edit Note" Route="CreateOrEditNotePage" ContentTemplate="{DataTemplate views:CreateOrEditNotePage}" />
 
 </Shell>

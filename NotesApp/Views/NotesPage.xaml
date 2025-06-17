@@ -1,49 +1,24 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:converters="clr-namespace:NotesApp.Converters"
+             xmlns:vm="clr-namespace:NotesApp.ViewModels"
              x:Class="NotesApp.Views.NotesPage"
              Title="Notes">
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
-        </ResourceDictionary>
-    </ContentPage.Resources>
-
-    <Grid Padding="15">
-        <!-- Header with Search Bar -->
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-
-        <StackLayout Orientation="Horizontal" Grid.Row="0" Padding="5">
-            <Image Source="search_icon.png" WidthRequest="50" HeightRequest="30"/>
-            <Entry Placeholder="Search Notes" WidthRequest="250" HeightRequest="40"/>
-        </StackLayout>
-
-        <!-- Notes Collection -->
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Notes}">
+    <StackLayout>
+        <CollectionView ItemsSource="{Binding Notes}" SelectionMode="Single" SelectedItem="{Binding SelectedNote}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Frame Padding="10" CornerRadius="12" HasShadow="True">
+                    <Frame Padding="10" Margin="5">
                         <StackLayout>
-                            <Label Text="{Binding Title}" FontSize="22" FontAttributes="Bold"/>
-                            <Image Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" 
-                                   HeightRequest="150" WidthRequest="250"/>
-                            <Label Text="{Binding Content}" FontSize="16" LineBreakMode="WordWrap"/>
+                            <Label Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
+                            <Label Text="{Binding Content}" FontSize="16"/>
+                            <Label Text="{Binding CreatedTime, StringFormat='{}{0:G}'}" FontSize="12"/>
+                            <!-- Add image display if needed -->
+                            <Button Text="Delete" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotesViewModel}}, Path=DeleteNoteCommand}" CommandParameter="{Binding .}" />
                         </StackLayout>
                     </Frame>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-
-        <!-- Floating Add Note Icon -->
-        <Image Source="add_icon.png" 
-               WidthRequest="40" HeightRequest="60"
-               HorizontalOptions="End" VerticalOptions="End">
-            <Image.GestureRecognizers>
-                <TapGestureRecognizer Command="{Binding NavigateToCreateNoteCommand}" />
-            </Image.GestureRecognizers>
-        </Image>
-    </Grid>
+        <Button Text="Add Note" Command="{Binding AddNoteCommand}" />
+    </StackLayout>
 </ContentPage>

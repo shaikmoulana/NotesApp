@@ -1,0 +1,12 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="NotesApp.Views.CreateOrEditNotePage"
+             Title="Create/Edit Note">
+    <StackLayout Padding="20">
+        <Entry Placeholder="Title" Text="{Binding Note.Title}" />
+        <Editor Placeholder="Content" Text="{Binding Note.Content}" HeightRequest="100"/>
+        <Button Text="Pick Image" Command="{Binding PickImageCommand}" />
+        <Image Source="{Binding Note.Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="150"/>
+        <Button Text="Save" Command="{Binding SaveNoteCommand}" />
+    </StackLayout>
+</ContentPage>

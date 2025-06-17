@@ -1,43 +1,50 @@
-﻿using NotesApp.Models;
-using NotesApp.Services;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using NotesApp.Models;
+using NotesApp.Database;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Windows.Input;
+using NotesApp.Views;
 
-namespace NotesApp.ViewModels
+namespace NotesApp.ViewModels;
+
+public partial class NotesViewModel : BaseViewModel
 {
-    public class NotesViewModel : INotifyPropertyChanged
+    private readonly NotesDatabase _database;
+
+    public ObservableCollection<Note> Notes { get; } = new();
+
+    [ObservableProperty]
+    private Note? selectedNote;
+
+    public IRelayCommand AddNoteCommand { get; }
+    public IAsyncRelayCommand LoadNotesCommand { get; }
+    public IAsyncRelayCommand<Note> DeleteNoteCommand { get; }
+
+    public NotesViewModel(NotesDatabase database)
     {
-        private readonly ApiNotesService _apiNotesService;
+        _database = database;
+        AddNoteCommand = new RelayCommand(OnAddNote);
+        LoadNotesCommand = new AsyncRelayCommand(LoadNotesAsync);
+        DeleteNoteCommand = new AsyncRelayCommand<Note>(DeleteNoteAsync);
+    }
 
-        public ObservableCollection<Note> Notes { get; set; } = new();
+    private async void OnAddNote()
+    {
+        await Shell.Current.GoToAsync("///CreateOrEditNotePage");
+    }
 
-        public ICommand LoadNotesCommand { get; }
-        public ICommand NavigateToCreateNoteCommand { get; }
+    private async Task LoadNotesAsync()
+    {
+        Notes.Clear();
+        var notes = await _database.GetNotesAsync();
+        foreach (var note in notes)
+            Notes.Add(note);
+    }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        public NotesViewModel(ApiNotesService apiNotesService)
-        {
-            _apiNotesService = apiNotesService;
-            LoadNotesCommand = new Command(async () => await LoadNotes());
-            NavigateToCreateNoteCommand = new Command(async () => await NavigateToCreateNote());
-        }
-
-        private async Task LoadNotes()
-        {
-            var notes = await _apiNotesService.GetNotesAsync();
-            Notes.Clear();
-            foreach (var note in notes)
-                Notes.Add(note);
-        }
-
-        private async Task NavigateToCreateNote()
-        {
-            await Shell.Current.GoToAsync(nameof(Views.CreateNotePage));
-        }
-
-        protected void OnPropertyChanged(string propertyName) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    private async Task DeleteNoteAsync(Note? note)
+    {
+        if (note is null) return;
+        await _database.DeleteNoteAsync(note);
+        Notes.Remove(note);
     }
 }
