@@ -17,8 +17,8 @@
         </Grid.RowDefinitions>
 
         <StackLayout Orientation="Horizontal" Grid.Row="0" Padding="5">
+            <Image Source="search_icon.png" WidthRequest="50" HeightRequest="30"/>
             <Entry Placeholder="Search Notes" WidthRequest="250" HeightRequest="40"/>
-            <Image Source="search_icon.png" WidthRequest="30" HeightRequest="30"/>
         </StackLayout>
 
         <!-- Notes Collection -->
@@ -39,7 +39,7 @@
 
         <!-- Floating Add Note Icon -->
         <Image Source="add_icon.png" 
-               WidthRequest="60" HeightRequest="60"
+               WidthRequest="40" HeightRequest="60"
                HorizontalOptions="End" VerticalOptions="End">
             <Image.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding NavigateToCreateNoteCommand}" />
