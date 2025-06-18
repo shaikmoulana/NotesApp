@@ -19,6 +19,7 @@ public partial class NotesViewModel : BaseViewModel
     public IRelayCommand AddNoteCommand { get; }
     public IAsyncRelayCommand LoadNotesCommand { get; }
     public IAsyncRelayCommand<Note> DeleteNoteCommand { get; }
+    public IRelayCommand<Note> NoteSelectedCommand { get; }
 
     public NotesViewModel(NotesDatabase database)
     {
@@ -26,6 +27,7 @@ public partial class NotesViewModel : BaseViewModel
         AddNoteCommand = new RelayCommand(OnAddNote);
         LoadNotesCommand = new AsyncRelayCommand(LoadNotesAsync);
         DeleteNoteCommand = new AsyncRelayCommand<Note>(DeleteNoteAsync);
+        NoteSelectedCommand = new RelayCommand<Note>(OnNoteSelected);
     }
 
     private async void OnAddNote()
@@ -55,5 +57,13 @@ public partial class NotesViewModel : BaseViewModel
             Shell.Current.GoToAsync("NoteDetailsPage",true, navParams);
             SelectedNote = null; // Reset selection
         }
+    }
+    private async void OnNoteSelected(Note selectedNote)
+    {
+        if (selectedNote == null)
+            return;
+
+        // Pass the note as a navigation parameter
+        await Shell.Current.GoToAsync($"///CreateOrEditNotePage?noteId={selectedNote.Id}");
     }
 }

@@ -6,6 +6,7 @@
     <ContentPage.Resources>
         <ResourceDictionary>
             <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
         </ResourceDictionary>
     </ContentPage.Resources>
     <StackLayout Padding="20">
@@ -13,6 +14,9 @@
         <Editor Placeholder="Content" Text="{Binding Note.Content}" HeightRequest="100"/>
         <Button BackgroundColor="Black" Text="Pick Image" Command="{Binding PickImageCommand}" />
         <Image Source="{Binding Note.Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="150"/>
+        <Button Text="Edit"
+                IsVisible="{Binding Note.Id, Converter={StaticResource InverseBoolConverter}}"
+                Command="{Binding EditNoteCommand}" />
         <Button BackgroundColor="Black" Text="Save" Command="{Binding SaveNoteCommand}" />
     </StackLayout>
 </ContentPage>

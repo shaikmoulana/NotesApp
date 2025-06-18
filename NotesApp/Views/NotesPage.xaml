@@ -14,7 +14,7 @@
     <Grid>
         <ScrollView>
             <StackLayout>
-                <CollectionView ItemsSource="{Binding Notes}" SelectionMode="Single" SelectedItem="{Binding SelectedNote, Mode=TwoWay}">
+                <CollectionView ItemsSource="{Binding Notes}" SelectionMode="Single">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Frame Padding="10" Margin="5">
@@ -35,6 +35,11 @@
                                     </HorizontalStackLayout>
 
                                 </StackLayout>
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotesViewModel}}, Path=NoteSelectedCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Frame.GestureRecognizers>
                             </Frame>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>

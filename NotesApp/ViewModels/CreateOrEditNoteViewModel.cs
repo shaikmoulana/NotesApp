@@ -11,6 +11,7 @@ using System.IO;
 
 namespace NotesApp.ViewModels
 {
+    [QueryProperty(nameof(NoteId), "noteId")]
     public partial class CreateOrEditNoteViewModel : BaseViewModel, IQueryAttributable
     {
         private readonly NotesDatabase _database;
@@ -18,6 +19,37 @@ namespace NotesApp.ViewModels
 
         [ObservableProperty]
         private Note note = new();
+
+        // Fix: Ensure the backing field and property are correctly defined
+        private int _noteId;
+
+        public int NoteId
+        {
+            get => _noteId;
+            set
+            {
+                SetProperty(ref _noteId, value);
+                OnNoteIdChanged(value);
+            }
+        }
+
+        private void OnNoteIdChanged(int value)
+        {
+            LoadNoteAsync(value);
+        }
+
+        private async void LoadNoteAsync(int id)
+        {
+            if (id == 0)
+            {
+                Note = new Note();
+                return;
+            }
+            var loadedNote = await _database.GetNoteAsync(id);
+            if (loadedNote != null)
+                Note = loadedNote;
+            OnPropertyChanged(nameof(Note));
+        }
 
         public CreateOrEditNoteViewModel(NotesDatabase database)
         {
@@ -51,7 +83,6 @@ namespace NotesApp.ViewModels
             await Shell.Current.GoToAsync("///NotesPage"); // Navigate back
         }
 
-        // Add method to pick image and set Note.Image as byte[]
         private async Task PickImageAsync()
         {
             try
@@ -78,11 +109,11 @@ namespace NotesApp.ViewModels
         }
 
         public void ApplyQueryAttributes(IDictionary<string, object> query)
-    {
-        if (query.TryGetValue("note", out var noteObj) && noteObj is Note n)
-            Note = n;
-        else
-            Note = new Note();
-    }
+        {
+            if (query.TryGetValue("note", out var noteObj) && noteObj is Note n)
+                Note = n;
+            else
+                Note = new Note();
+        }
     }
 }

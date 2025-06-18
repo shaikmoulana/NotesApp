@@ -24,6 +24,6 @@ public partial class NoteDetailsViewModel : ObservableObject, IQueryAttributable
     {
         // Navigate to CreateOrEditNotePage with the note as a parameter
         var navParams = new Dictionary<string, object> { { "note", Note } };
-        await Shell.Current.GoToAsync("CreateOrEditNotePage", navParams);
+        await Shell.Current.GoToAsync("///CreateOrEditNotePage", navParams);
     }
 }
