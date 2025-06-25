@@ -7,6 +7,7 @@ namespace NotesApp
         public AppShell()
         {
             InitializeComponent();
+            Routing.RegisterRoute(nameof(CreateOrEditNotePage), typeof(CreateOrEditNotePage));
         }
     }
 }

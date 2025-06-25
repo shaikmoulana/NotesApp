@@ -7,34 +7,48 @@
     <ContentPage.Resources>
         <ResourceDictionary>
             <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />
+            <converters:NullToBoolConverter x:Key="NullToBoolConverter" />
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <!-- Combine ScrollView and AbsoluteLayout into a single Content -->
-    <Grid>
-        <ScrollView>
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- SearchBar at the top -->
+        <SearchBar Grid.Row="0"
+                   Placeholder="Search notes by title"
+                   Text="{Binding SearchText, Mode=TwoWay}"
+                   SearchCommand="{Binding SearchCommand}"
+                   Margin="10,10,10,0"/>
+
+        <!-- Notes list -->
+        <ScrollView Grid.Row="1">
             <StackLayout>
-                <CollectionView ItemsSource="{Binding Notes}" SelectionMode="Single">
+                <CollectionView ItemsSource="{Binding FilteredNotes}" SelectionMode="Single">
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Frame Padding="10" Margin="5">
-                                <StackLayout>
-                                    <Label Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
-                                    <Image Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="100"/>
-                                    <Label Text="{Binding Content}" FontSize="16"/>
-                                    <HorizontalStackLayout>
-                                    <Label Text="{Binding CreatedTime, StringFormat='{}{0:G}'}" FontSize="12"/>
-                                    <!-- Delete IconButton -->
-                                    <ImageButton Source="delete_icon.png"
-                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotesViewModel}}, Path=DeleteNoteCommand}"
-                                                 CommandParameter="{Binding .}"
-                                                 HorizontalOptions="End"
-                                                 HeightRequest="0"
-                                                 WidthRequest="480"/>
-                                        
-                                    </HorizontalStackLayout>
-
-                                </StackLayout>
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                    <!-- Title -->
+                                    <Label Grid.Column="0" Grid.Row="0" Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
+                                    <!-- Image (right side, only if present) -->
+                                    <Image Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
+                                           Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                           HeightRequest="60"
+                                           WidthRequest="60"
+                                           IsVisible="{Binding HasImage}"
+                                           Margin="10,0,0,0"
+                                           VerticalOptions="Start"/>
+                                    <Image Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
+                                           Source="{Binding FirstImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                           HeightRequest="60"
+                                           WidthRequest="60"
+                                           IsVisible="{Binding FirstImage, Converter={StaticResource NullToBoolConverter}}"
+                                           Margin="10,0,0,0"
+                                           VerticalOptions="Start"/>
+                                    <!-- First line of content -->
+                                    <Label Grid.Column="0" Grid.Row="1" Text="{Binding FirstLine}" FontSize="16"/>
+                                    <!-- Time below content -->
+                                    <Label Grid.Column="0" Grid.Row="2" Text="{Binding CreatedTime, StringFormat='{}{0:G}'}" FontSize="12"/>
+                                </Grid>
                                 <Frame.GestureRecognizers>
                                     <TapGestureRecognizer
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotesViewModel}}, Path=NoteSelectedCommand}"
@@ -47,15 +61,37 @@
             </StackLayout>
         </ScrollView>
 
-        <!-- Fixed Add Note Button -->
+        <!-- Bottom Navigation Bar -->
+        <Grid Grid.Row="2" BackgroundColor="{StaticResource White}" HeightRequest="56">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ImageButton Source="home_icon.png"
+                         Command="{Binding HomeCommand}"
+                         Grid.Column="0"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center"
+                         HeightRequest="32"
+                         WidthRequest="32"/>
+            <ImageButton Source="folder_icon.png"
+                         Command="{Binding FolderCommand}"
+                         Grid.Column="1"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center"
+                         HeightRequest="32"
+                         WidthRequest="32"/>
+        </Grid>
+
+        <!-- Fixed Add Note Button (floating) -->
         <ImageButton Source="add_icon.png"
                      Command="{Binding AddNoteCommand}"
-                     AbsoluteLayout.LayoutBounds="1,1,1,1"
-                     AbsoluteLayout.LayoutFlags="PositionProportional"
                      BackgroundColor="Transparent"
                      VerticalOptions="End"
                      HeightRequest="40"
-                 WidthRequest="40"
-                     HorizontalOptions="Center"/>
+                     WidthRequest="40"
+                     HorizontalOptions="End"
+                     Margin="0,0,30,80"
+                     Grid.RowSpan="3"/>
     </Grid>
 </ContentPage>

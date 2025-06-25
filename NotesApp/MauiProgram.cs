@@ -2,6 +2,7 @@
 using NotesApp.Database;
 using NotesApp.ViewModels;
 using NotesApp.Views;
+using Microsoft.Maui.Handlers;
 
 public static class MauiProgram
 {
@@ -20,7 +21,19 @@ public static class MauiProgram
         builder.Services.AddTransient<NoteDetailsViewModel>();
         builder.Services.AddTransient<NoteDetailsPage>();
 
-        // Register pages...
+        builder.ConfigureMauiHandlers(handlers =>
+        {
+#if ANDROID
+            EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+            {
+                handler.PlatformView.Background = null;
+            });
+            EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+            {
+                handler.PlatformView.Background = null;
+            });
+#endif
+        });
 
         return builder.Build();
     }

@@ -12,15 +12,22 @@ public partial class NotesViewModel : BaseViewModel
     private readonly NotesDatabase _database;
 
     public ObservableCollection<Note> Notes { get; } = new();
+    public ObservableCollection<Note> FilteredNotes { get; } = new();
 
     [ObservableProperty]
     private Note? selectedNote;
+
+    [ObservableProperty]
+    private string searchText = string.Empty;
 
     public IRelayCommand AddNoteCommand { get; }
     public IAsyncRelayCommand LoadNotesCommand { get; }
     public IAsyncRelayCommand<Note> DeleteNoteCommand { get; }
     public IRelayCommand<Note> NoteSelectedCommand { get; }
-
+    public IRelayCommand SearchCommand { get; }
+    public IRelayCommand HomeCommand { get; }
+    public IRelayCommand FolderCommand { get; }
+    
     public NotesViewModel(NotesDatabase database)
     {
         _database = database;
@@ -28,11 +35,16 @@ public partial class NotesViewModel : BaseViewModel
         LoadNotesCommand = new AsyncRelayCommand(LoadNotesAsync);
         DeleteNoteCommand = new AsyncRelayCommand<Note>(DeleteNoteAsync);
         NoteSelectedCommand = new RelayCommand<Note>(OnNoteSelected);
+        SearchCommand = new RelayCommand(OnSearch);
+        HomeCommand = new RelayCommand(OnHome);
+        FolderCommand = new RelayCommand(OnFolder);
+        FilterNotes();
     }
 
     private async void OnAddNote()
     {
-        await Shell.Current.GoToAsync("///CreateOrEditNotePage");
+        //await Shell.Current.GoToAsync("///CreateOrEditNotePage");
+        await Shell.Current.GoToAsync(nameof(CreateOrEditNotePage));
     }
 
     private async Task LoadNotesAsync()
@@ -41,6 +53,7 @@ public partial class NotesViewModel : BaseViewModel
         var notes = await _database.GetNotesAsync();
         foreach (var note in notes)
             Notes.Add(note);
+        FilterNotes();
     }
 
     private async Task DeleteNoteAsync(Note? note)
@@ -48,22 +61,56 @@ public partial class NotesViewModel : BaseViewModel
         if (note is null) return;
         await _database.DeleteNoteAsync(note);
         Notes.Remove(note);
+        FilterNotes();
     }
+
     partial void OnSelectedNoteChanged(Note? value)
     {
         if (value != null)
         {
             var navParams = new Dictionary<string, object> { { "note", value } };
-            Shell.Current.GoToAsync("NoteDetailsPage",true, navParams);
+            Shell.Current.GoToAsync("NoteDetailsPage", true, navParams);
             SelectedNote = null; // Reset selection
         }
     }
+
     private async void OnNoteSelected(Note selectedNote)
     {
         if (selectedNote == null)
             return;
 
         // Pass the note as a navigation parameter
-        await Shell.Current.GoToAsync($"///CreateOrEditNotePage?noteId={selectedNote.Id}");
+        //await Shell.Current.GoToAsync($"///CreateOrEditNotePage?noteId={selectedNote.Id}");
+        await Shell.Current.GoToAsync($"{nameof(CreateOrEditNotePage)}?noteId={selectedNote.Id}");
+    }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        FilterNotes();
+    }
+
+    private void OnSearch()
+    {
+        FilterNotes();
+    }
+
+    private void FilterNotes()
+    {
+        FilteredNotes.Clear();
+        var filtered = string.IsNullOrWhiteSpace(SearchText)
+            ? Notes
+            : Notes.Where(n => n.Title?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) == true);
+        foreach (var note in filtered)
+            FilteredNotes.Add(note);
+    }
+
+    private void OnHome()
+    {
+        // Already on home, or implement navigation if needed
+    }
+
+    private void OnFolder()
+    {
+        // Implement navigation to folder page if needed
     }
 }

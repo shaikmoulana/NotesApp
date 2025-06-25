@@ -1,13 +1,37 @@
 ﻿using SQLite;
+using System;
+using System.Collections.Generic;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace NotesApp.Models;
 
-public class Note
+public partial class Note : ObservableObject
 {
     [PrimaryKey, AutoIncrement]
     public int Id { get; set; }
-    public string Title { get; set; } = string.Empty;
-    public string Content { get; set; } = string.Empty;
-    public DateTime CreatedTime { get; set; }
-    public byte[]? Image { get; set; }
+
+    [ObservableProperty]
+    private string title = string.Empty;
+
+    [ObservableProperty]
+    private string content = string.Empty;
+
+    public DateTime CreatedTime { get; set; } = DateTime.Now;
+
+    public string ImagesJson { get; set; } = string.Empty;
+
+    [Ignore]
+    public List<byte[]> Images
+    {
+        get => string.IsNullOrEmpty(ImagesJson)
+            ? new List<byte[]>()
+            : System.Text.Json.JsonSerializer.Deserialize<List<byte[]>>(ImagesJson) ?? new List<byte[]>();
+        set => ImagesJson = System.Text.Json.JsonSerializer.Serialize(value);
+    }
+
+    [Ignore]
+    public byte[]? FirstImage => Images.Count > 0 ? Images[0] : null;
+
+    [Ignore]
+    public string FirstLine => Content?.Split('\n').FirstOrDefault() ?? string.Empty;
 }
