@@ -20,6 +20,8 @@ public static class MauiProgram
         builder.Services.AddTransient<CreateOrEditNotePage>();
         builder.Services.AddTransient<NoteDetailsViewModel>();
         builder.Services.AddTransient<NoteDetailsPage>();
+        builder.Services.AddTransient<FoldersViewModel>();
+        builder.Services.AddTransient<FoldersPage>();
 
         builder.ConfigureMauiHandlers(handlers =>
         {

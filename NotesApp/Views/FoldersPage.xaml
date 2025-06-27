@@ -1,0 +1,53 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:NotesApp.ViewModels"
+             x:Class="NotesApp.Views.FoldersPage"
+             Title="Folders">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem IconImageSource="back_icon.png"
+                     Order="Primary"
+                     Priority="0"
+                     Command="{Binding BackCommand}" />
+        <ToolbarItem IconImageSource="more_icon.png"
+                     Order="Primary"
+                     Priority="1"
+                     Command="{Binding ShowMenuCommand}" />
+    </ContentPage.ToolbarItems>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="56" />
+        </Grid.RowDefinitions>
+        <CollectionView ItemsSource="{Binding Folders}" SelectionMode="Single"
+                        SelectedItem="{Binding SelectedFolder, Mode=TwoWay}"
+                        Grid.Row="0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Padding="10" Margin="5">
+                        <Label Text="{Binding Name}" FontSize="20"/>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Grid VerticalOptions="End" HeightRequest="56" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ImageButton Source="home_icon.png"
+                         Command="{Binding HomeCommand}"
+                         Grid.Column="0"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center"
+                         HeightRequest="32"
+                         WidthRequest="32"/>
+            <ImageButton Source="folder_icon.png"
+                         Command="{Binding FolderCommand}"
+                         Grid.Column="1"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center"
+                         HeightRequest="32"
+                         WidthRequest="32"/>
+        </Grid>
+    </Grid>
+</ContentPage>

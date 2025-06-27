@@ -104,13 +104,16 @@ public partial class NotesViewModel : BaseViewModel
             FilteredNotes.Add(note);
     }
 
-    private void OnHome()
+    private async void OnHome()
     {
-        // Already on home, or implement navigation if needed
+        await Shell.Current.GoToAsync("///NotesPage");
     }
 
-    private void OnFolder()
+
+    private async void OnFolder()
     {
-        // Implement navigation to folder page if needed
+        //await Shell.Current.GoToAsync(nameof(FoldersPage));
+        await Shell.Current.GoToAsync("///FoldersPage");
+
     }
 }
