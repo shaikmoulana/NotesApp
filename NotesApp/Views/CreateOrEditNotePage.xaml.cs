@@ -52,9 +52,10 @@ public partial class CreateOrEditNotePage : ContentPage
         }
     }
 
-    private void ContentEditor_CursorPositionChanged(object sender, CursorPositionChangedEventArgs e)
+    private void ContentEditor_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (BindingContext is CreateOrEditNoteViewModel vm)
-            vm.EditorCursorPosition = e.CursorPosition;
+            vm.EditorCursorPosition = ContentEditor.CursorPosition;
     }
+
 }

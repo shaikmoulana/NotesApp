@@ -25,14 +25,9 @@ namespace NotesApp.ViewModels
             {
                 value.PropertyChanged += (s, e) =>
                 {
-                    if (e.PropertyName == nameof(Note.Content))
+                    if (e.PropertyName == nameof(Note.Content) || e.PropertyName == nameof(Note.Title))
                     {
-                        // Only push if the content is different from the last undo stack entry
-                        if (_undoStack.Count == 0 || _undoStack.Peek() != value.Content)
-                        {
-                            _undoStack.Push(value.Content ?? string.Empty);
-                            _redoStack.Clear();
-                        }
+                        PushCurrentStateToUndoStack();
                     }
                 };
             }
@@ -41,8 +36,8 @@ namespace NotesApp.ViewModels
         [ObservableProperty]
         private ObservableCollection<byte[]> images = new();
 
-        private readonly Stack<string> _undoStack = new();
-        private readonly Stack<string> _redoStack = new();
+        private readonly Stack<NoteState> _undoStack = new();
+        private readonly Stack<NoteState> _redoStack = new();
 
         private int _editorCursorPosition;
 
@@ -93,6 +88,7 @@ namespace NotesApp.ViewModels
             AlarmCommand = new RelayCommand(OnAlarm);
             MoreCommand = new RelayCommand(OnMore);
             DeleteNoteCommand = new AsyncRelayCommand(DeleteNoteAsync, () => IsExistingNote);
+            Images.CollectionChanged += (s, e) => PushCurrentStateToUndoStack();
         }
 
         private void OnNoteIdChanged(int value)
@@ -108,7 +104,12 @@ namespace NotesApp.ViewModels
                 Images = new ObservableCollection<byte[]>(Note.Images ?? new List<byte[]>());
                 _undoStack.Clear();
                 _redoStack.Clear();
-                _undoStack.Push(Note.Content ?? string.Empty);
+                _undoStack.Push(new NoteState
+                {
+                    Title = Note.Title,
+                    Content = Note.Content ?? string.Empty,
+                    Images = Note.Images?.ToList() ?? new List<byte[]>()
+                });
                 return;
             }
             var loadedNote = await _database.GetNoteAsync(id);
@@ -119,7 +120,7 @@ namespace NotesApp.ViewModels
             }
             _undoStack.Clear();
             _redoStack.Clear();
-            _undoStack.Push(Note.Content ?? string.Empty);
+            PushCurrentStateToUndoStack();
             OnPropertyChanged(nameof(Note));
             OnPropertyChanged(nameof(Images));
             DeleteNoteCommand.NotifyCanExecuteChanged();
@@ -183,14 +184,17 @@ namespace NotesApp.ViewModels
                         using var ms = new MemoryStream();
                         await stream.CopyToAsync(ms);
                         Images.Add(ms.ToArray());
+                        // Optional: Add a small delay to reduce pressure
+                        await Task.Delay(50);
                     }
                     Note.Images = Images.ToList();
                     OnPropertyChanged(nameof(Images));
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // Optionally handle exceptions
+                await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
             }
         }
 
@@ -203,23 +207,62 @@ namespace NotesApp.ViewModels
         public void InsertImageAtCursor(byte[] image)
         {
             var placeholder = $"[image:{Images.Count}]";
+            var insertBlock = $"{placeholder}{Environment.NewLine}";
             var pos = EditorCursorPosition;
-            if (pos >= 0 && pos <= (Note.Content?.Length ?? 0))
-            {
-                // Insert placeholder and newline at cursor
-                Note.Content = Note.Content.Insert(pos, placeholder + Environment.NewLine);
-                // Move cursor after the inserted placeholder and newline
-                EditorCursorPosition = pos + placeholder.Length + Environment.NewLine.Length;
-            }
-            else
-            {
-                Note.Content += placeholder + Environment.NewLine;
-                EditorCursorPosition = Note.Content.Length;
-            }
+            var content = Note.Content ?? string.Empty;
+
+            if (pos < 0 || pos > content.Length)
+                pos = content.Length;
+
+            // Insert the image marker at the cursor location
+            Note.Content = content.Insert(pos, insertBlock);
+
+            // Advance the cursor to just after the inserted block
+            EditorCursorPosition = pos + insertBlock.Length;
+
             Images.Add(image);
+            Note.Images = Images.ToList();
+
+            OnPropertyChanged(nameof(Note));
+            OnPropertyChanged(nameof(Images));
+            OnPropertyChanged(nameof(EditorCursorPosition)); // Trigger editor update
+        }
+
+        private void PushCurrentStateToUndoStack()
+        {
+            var currentState = new NoteState
+            {
+                Title = Note.Title ?? string.Empty,
+                Content = Note.Content ?? string.Empty,
+                Images = Images.Select(img => img.ToArray()).ToList()
+            };
+
+            if (_undoStack.Count == 0 || !IsStateEqual(_undoStack.Peek(), currentState))
+            {
+                _undoStack.Push(currentState);
+                _redoStack.Clear();
+            }
+        }
+
+        private void RestoreState(NoteState state)
+        {
+            Note.Title = state.Title;
+            Note.Content = state.Content;
+            Images = new ObservableCollection<byte[]>(state.Images.Select(img => img.ToArray()));
             Note.Images = Images.ToList();
             OnPropertyChanged(nameof(Note));
             OnPropertyChanged(nameof(Images));
+        }
+
+        private bool IsStateEqual(NoteState a, NoteState b)
+        {
+            if (a.Title != b.Title || a.Content != b.Content) return false;
+            if (a.Images.Count != b.Images.Count) return false;
+            for (int i = 0; i < a.Images.Count; i++)
+            {
+                if (!a.Images[i].SequenceEqual(b.Images[i])) return false;
+            }
+            return true;
         }
 
         public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -249,8 +292,7 @@ namespace NotesApp.ViewModels
             if (_undoStack.Count > 1)
             {
                 _redoStack.Push(_undoStack.Pop());
-                Note.Content = _undoStack.Peek();
-                OnPropertyChanged(nameof(Note));
+                RestoreState(_undoStack.Peek());
             }
         }
 
@@ -258,10 +300,9 @@ namespace NotesApp.ViewModels
         {
             if (_redoStack.Count > 0)
             {
-                var redoContent = _redoStack.Pop();
-                _undoStack.Push(redoContent);
-                Note.Content = redoContent;
-                OnPropertyChanged(nameof(Note));
+                var redoState = _redoStack.Pop();
+                _undoStack.Push(redoState);
+                RestoreState(redoState);
             }
         }
 
@@ -293,6 +334,13 @@ namespace NotesApp.ViewModels
                     return hash;
                 }
             }
+        }
+
+        private class NoteState
+        {
+            public string Title { get; set; } = string.Empty;
+            public string Content { get; set; } = string.Empty;
+            public List<byte[]> Images { get; set; } = new();
         }
     }
 }
