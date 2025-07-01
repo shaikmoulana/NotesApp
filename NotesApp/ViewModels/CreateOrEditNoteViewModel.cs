@@ -12,9 +12,23 @@ using Microsoft.Maui.Storage;
 namespace NotesApp.ViewModels
 {
     [QueryProperty(nameof(NoteId), "noteId")]
+    [QueryProperty(nameof(FolderId), "folderId")]
     public partial class CreateOrEditNoteViewModel : BaseViewModel, IQueryAttributable
     {
         private readonly NotesDatabase _database;
+
+        private int? _folderId;
+
+        [ObservableProperty]
+        private string folderId;
+
+        partial void OnFolderIdChanged(string value)
+        {
+            if (int.TryParse(value, out var id))
+                _folderId = id;
+            else
+                _folderId = null;
+        }
 
         [ObservableProperty]
         private Note note = new();
@@ -136,6 +150,9 @@ namespace NotesApp.ViewModels
 
             // Sync images to Note before saving
             Note.Images = Images.ToList();
+
+            // Ensure FolderId is set
+            Note.FolderId = _folderId;
 
             if (Note.Id == 0)
             {
@@ -280,6 +297,9 @@ namespace NotesApp.ViewModels
 
             if (query.TryGetValue("noteId", out var idObj) && int.TryParse(idObj?.ToString(), out var id))
                 NoteId = id;
+
+            if (query.TryGetValue("folderId", out var folderIdObj) && folderIdObj is string folderIdStr)
+                FolderId = folderIdStr;
         }
 
         private void OnBack()

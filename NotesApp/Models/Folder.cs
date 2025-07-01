@@ -1,9 +1,9 @@
-using System.Collections.ObjectModel;
+using SQLite;
 
 namespace NotesApp.Models;
 public class Folder
 {
+    [PrimaryKey, AutoIncrement]
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
-    public ObservableCollection<Note> Notes { get; set; } = new();
 }

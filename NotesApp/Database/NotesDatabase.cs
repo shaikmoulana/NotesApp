@@ -11,6 +11,7 @@ public class NotesDatabase
     {
         _database = new SQLiteAsyncConnection(dbPath);
         _database.CreateTableAsync<Note>().Wait();
+        _database.CreateTableAsync<Folder>().Wait();
     }
 
     public Task<List<Note>> GetNotesAsync() => _database.Table<Note>().OrderByDescending(n => n.CreatedTime).ToListAsync();
@@ -18,4 +19,13 @@ public class NotesDatabase
     public Task<int> SaveNoteAsync(Note note) => _database.InsertAsync(note);
     public Task<int> UpdateNoteAsync(Note note) => _database.UpdateAsync(note);
     public Task<int> DeleteNoteAsync(Note note) => _database.DeleteAsync(note);
+
+    public Task<int> AddFolderAsync(Folder folder) =>
+        _database.InsertAsync(folder);
+
+    public Task<List<Folder>> GetFoldersAsync() =>
+        _database.Table<Folder>().ToListAsync();
+
+    public Task<List<Note>> GetNotesByFolderAsync(int folderId) =>
+        _database.Table<Note>().Where(n => n.FolderId == folderId).ToListAsync();
 }

@@ -17,6 +17,7 @@ public partial class Note : ObservableObject
     private string content = string.Empty;
 
     public DateTime CreatedTime { get; set; } = DateTime.Now;
+    public int? FolderId { get; set; }
 
     public string ImagesJson { get; set; } = string.Empty;
 

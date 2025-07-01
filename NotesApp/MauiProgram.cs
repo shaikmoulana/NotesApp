@@ -3,6 +3,7 @@ using NotesApp.Database;
 using NotesApp.ViewModels;
 using NotesApp.Views;
 using Microsoft.Maui.Handlers;
+using Microsoft.Maui.Storage;
 
 public static class MauiProgram
 {
@@ -12,8 +13,14 @@ public static class MauiProgram
         builder
             .UseMauiApp<App>();
 
-        string dbPath = Path.Combine(FileSystem.AppDataDirectory, "notes.db3");
-        builder.Services.AddSingleton(new NotesDatabase(dbPath));
+        // Use a single, consistent database file name
+        builder.Services.AddSingleton<NotesDatabase>(provider =>
+        {
+            var dbPath = Path.Combine(
+                FileSystem.AppDataDirectory, "notesapp.db3");
+            return new NotesDatabase(dbPath);
+        });
+
         builder.Services.AddTransient<NotesViewModel>();
         builder.Services.AddTransient<CreateOrEditNoteViewModel>();
         builder.Services.AddTransient<NotesPage>();
@@ -22,6 +29,8 @@ public static class MauiProgram
         builder.Services.AddTransient<NoteDetailsPage>();
         builder.Services.AddTransient<FoldersViewModel>();
         builder.Services.AddTransient<FoldersPage>();
+        builder.Services.AddTransient<FolderNotesViewModel>();
+        builder.Services.AddTransient<FolderNotesPage>();
 
         builder.ConfigureMauiHandlers(handlers =>
         {

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NotesApp.Database;
 using NotesApp.Models;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,7 @@ namespace NotesApp.ViewModels
 {
     public partial class FoldersViewModel : ObservableObject
     {
+        private readonly NotesDatabase _database;
         public ObservableCollection<Folder> Folders { get; } = new();
 
         [ObservableProperty]
@@ -35,13 +37,24 @@ namespace NotesApp.ViewModels
         public IRelayCommand BackCommand { get; }
         public IRelayCommand HomeCommand { get; }
         public IRelayCommand FolderCommand { get; }
+        public IRelayCommand<Folder> FolderTappedCommand { get; }
 
-        public FoldersViewModel()
+        public FoldersViewModel(NotesDatabase database)
         {
+            _database = database;
             ShowMenuCommand = new RelayCommand(OnShowMenu);
             BackCommand = new RelayCommand(OnBack);
             HomeCommand = new RelayCommand(OnHome);
             FolderCommand = new RelayCommand(OnFolder);
+            FolderTappedCommand = new RelayCommand<Folder>(OnFolderTapped);
+        }
+
+        public async Task LoadFoldersAsync()
+        {
+            Folders.Clear();
+            var folders = await _database.GetFoldersAsync();
+            foreach (var folder in folders)
+                Folders.Add(folder);
         }
 
         private async void OnShowMenu()
@@ -52,7 +65,9 @@ namespace NotesApp.ViewModels
                 string folderName = await Shell.Current.DisplayPromptAsync("New Folder", "Enter folder name:");
                 if (!string.IsNullOrWhiteSpace(folderName))
                 {
-                    Folders.Add(new Folder { Name = folderName });
+                    var folder = new Folder { Name = folderName };
+                    await _database.AddFolderAsync(folder);
+                    await LoadFoldersAsync(); // Refresh list from DB
                 }
             }
         }
@@ -70,6 +85,19 @@ namespace NotesApp.ViewModels
         private async void OnFolder()
         {
             await Shell.Current.GoToAsync("///FoldersPage");
+        }
+
+        private void OnFolderTapped(Folder? folder)
+        {
+            if (folder != null)
+            {
+                var navParams = new Dictionary<string, object>
+                {
+                    { "FolderId", folder.Id },
+                    { "FolderName", folder.Name }
+                };
+                Shell.Current.GoToAsync("///FolderNotesPage", true, navParams);
+            }
         }
     }
 }
