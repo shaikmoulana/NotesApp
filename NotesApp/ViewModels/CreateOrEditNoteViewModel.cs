@@ -8,6 +8,7 @@ using NotesApp.Models;
 using NotesApp.Database;
 using System.IO;
 using Microsoft.Maui.Storage;
+using Microsoft.Maui.Media;
 
 namespace NotesApp.ViewModels
 {
@@ -64,6 +65,7 @@ namespace NotesApp.ViewModels
         public IAsyncRelayCommand SaveNoteCommand { get; }
         public IAsyncRelayCommand PickImagesCommand { get; }
         public IAsyncRelayCommand DeleteNoteCommand { get; }
+        public IAsyncRelayCommand ShareNoteCommand { get; }
 
         public IRelayCommand BackCommand { get; }
         public IRelayCommand UndoCommand { get; }
@@ -102,6 +104,7 @@ namespace NotesApp.ViewModels
             AlarmCommand = new RelayCommand(OnAlarm);
             MoreCommand = new RelayCommand(OnMore);
             DeleteNoteCommand = new AsyncRelayCommand(DeleteNoteAsync, () => IsExistingNote);
+            ShareNoteCommand = new AsyncRelayCommand(ShareNoteAsync);
             Images.CollectionChanged += (s, e) => PushCurrentStateToUndoStack();
         }
 
@@ -212,6 +215,54 @@ namespace NotesApp.ViewModels
             {
                 // Optionally handle exceptions
                 await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            }
+        }
+
+        private async Task CapturePhotoAsync()
+        {
+            try
+            {
+                FileResult photo = await MediaPicker.Default.CapturePhotoAsync();
+                if (photo != null)
+                {
+                    using var stream = await photo.OpenReadAsync();
+                    using var ms = new MemoryStream();
+                    await stream.CopyToAsync(ms);
+                    Images.Add(ms.ToArray());
+                    Note.Images = Images.ToList();
+                    OnPropertyChanged(nameof(Images));
+                }
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
+            }
+        }
+
+        private async Task ShareNoteAsync()
+        {
+            var textToShare = $"{Note.Title}\n\n{Note.Content}";
+            if (Images.Count > 0)
+            {
+                // Share the first image and text (for simplicity)
+                var imageBytes = Images[0];
+                var fileName = "note_image.jpg";
+                var filePath = Path.Combine(FileSystem.CacheDirectory, fileName);
+                File.WriteAllBytes(filePath, imageBytes);
+
+                await Share.Default.RequestAsync(new ShareFileRequest
+                {
+                    Title = Note.Title,
+                    File = new ShareFile(filePath),
+                });
+            }
+            else
+            {
+                await Share.Default.RequestAsync(new ShareTextRequest
+                {
+                    Title = Note.Title,
+                    Text = textToShare
+                });
             }
         }
 
@@ -328,7 +379,18 @@ namespace NotesApp.ViewModels
 
         private async void OnInsertImage()
         {
-            await PickImagesAsync();
+            string action = await Shell.Current.DisplayActionSheet(
+                "Insert Image", "Cancel", null, "Camera", "Gallery");
+
+            if (action == "Camera")
+            {
+                await CapturePhotoAsync();
+            }
+            else if (action == "Gallery")
+            {
+                await PickImagesAsync();
+            }
+            // else: Cancel, do nothing
         }
 
         private void OnAlarm() { }
