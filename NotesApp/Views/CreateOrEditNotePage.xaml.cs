@@ -1,5 +1,7 @@
 using Microsoft.Maui.Controls;
+using CommunityToolkit.Maui.Views;
 using NotesApp.ViewModels;
+using NotesApp.Views;
 using System.ComponentModel;
 
 namespace NotesApp.Views;
@@ -16,6 +18,9 @@ public partial class CreateOrEditNotePage : ContentPage
     public CreateOrEditNotePage()
     {
         InitializeComponent();
+        var vm = new CreateOrEditNoteViewModel(App.Database);
+        BindingContext = vm;
+        vm.IsReminderPickerVisible = true; // <--- Set to true to test overlay
         this.Appearing += OnAppearingHandler;
     }
 
@@ -58,4 +63,13 @@ public partial class CreateOrEditNotePage : ContentPage
             vm.EditorCursorPosition = ContentEditor.CursorPosition;
     }
 
+    private async void AlarmButton_Clicked(object sender, EventArgs e)
+    {
+        var popup = new ReminderPopup();
+        var result = await this.ShowPopupAsync(popup);
+        if (result is DateTime reminderDateTime && BindingContext is CreateOrEditNoteViewModel vm)
+        {
+            vm.SetReminder(reminderDateTime);
+        }
+    }
 }

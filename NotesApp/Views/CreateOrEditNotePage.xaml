@@ -1,7 +1,8 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"  
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"  
              x:Class="NotesApp.Views.CreateOrEditNotePage"  
-             xmlns:converters="clr-namespace:NotesApp.Converters">  
+             xmlns:converters="clr-namespace:NotesApp.Converters"
+             xmlns:sys="clr-namespace:System;assembly=netstandard">  
     <ContentPage.Resources>  
         <ResourceDictionary>  
             <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />  
@@ -16,72 +17,92 @@
         <ToolbarItem IconImageSource="tick_icon.svg"
                      Command="{Binding SaveNoteCommand}" Order="Primary" Priority="2"/>
     </ContentPage.ToolbarItems>
-    <Grid RowDefinitions="*,Auto">  
-        <!-- Main Content with ScrollView -->  
-        <ScrollView Grid.Row="0">
-            <StackLayout Padding="20" Spacing="12">  
-                <Entry Placeholder="Title" Text="{Binding Note.Title}" />  
-                <Editor x:Name="ContentEditor"  
-                        Placeholder="Content"  
-                        Text="{Binding Note.Content, Mode=TwoWay}"  
-                        AutoSize="TextChanges" />  
-                <!-- Display inserted images below the editor -->  
-                <CollectionView ItemsSource="{Binding Images}" 
-                                 
-                                IsVisible="{Binding Images.Count, Converter={StaticResource SomeIntToBoolConverter}}">
-                    <CollectionView.ItemTemplate>  
-                        <DataTemplate>  
-                            <Image Source="{Binding ., Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="180"/>  
-                        </DataTemplate>  
-                    </CollectionView.ItemTemplate>  
-                </CollectionView>  
-            </StackLayout>
-        </ScrollView>
-        <!-- Bottom Navigation Bar -->  
-        <Grid Grid.Row="1" BackgroundColor="{StaticResource White}" HeightRequest="56">  
-            <Grid.ColumnDefinitions>  
-                <ColumnDefinition Width="*" />  
-                <ColumnDefinition Width="*" />  
-                <ColumnDefinition Width="*" />  
-                <ColumnDefinition Width="*" />  
-                <ColumnDefinition Width="*" /> <!-- Added for share icon -->
-            </Grid.ColumnDefinitions>  
-            <ImageButton Source="camera_icon.png"  
-                         Command="{Binding InsertImageCommand}"  
-                         Grid.Column="0"  
-                         HorizontalOptions="Center"  
-                         VerticalOptions="Center"  
-                         HeightRequest="25"  
-                         WidthRequest="25"/>  
-            <ImageButton Source="alarm_icon.png"  
-                         Command="{Binding AlarmCommand}"  
-                         Grid.Column="1"  
-                         HorizontalOptions="Center"  
-                         VerticalOptions="Center"  
-                         HeightRequest="25"  
-                         WidthRequest="25"/>
-            <ImageButton Source="delete_icon.png"  
-                         Command="{Binding DeleteNoteCommand}"  
-                         IsEnabled="{Binding IsExistingNote}"  
-                         Grid.Column="2"  
-                         HorizontalOptions="Center"  
-                         VerticalOptions="Center"  
-                         HeightRequest="25"  
-                         WidthRequest="25"/>
-            <ImageButton Source="share_icon.png"  
-                         Command="{Binding ShareNoteCommand}"  
-                         Grid.Column="3"  
-                         HorizontalOptions="Center"  
-                         VerticalOptions="Center"  
-                         HeightRequest="25"  
-                         WidthRequest="25"/>
-            <ImageButton Source="more_icon.png"  
-                         Command="{Binding MoreCommand}"  
-                         Grid.Column="4"  
-                         HorizontalOptions="Center"  
-                         VerticalOptions="Center"  
-                         HeightRequest="25"  
-                         WidthRequest="25"/>
-        </Grid>  
-    </Grid>  
+    <Grid>
+        <!-- Main Content Grid -->
+        <Grid RowDefinitions="*,Auto">  
+            <!-- Main Content with ScrollView -->  
+            <ScrollView Grid.Row="0">
+                <StackLayout Padding="20" Spacing="12">  
+                    <Entry Placeholder="Title" Text="{Binding Note.Title}" />  
+                    <Editor x:Name="ContentEditor"  
+                            Placeholder="Content"  
+                            Text="{Binding Note.Content, Mode=TwoWay}"  
+                            AutoSize="TextChanges" />  
+                    <!-- Display inserted images below the editor -->  
+                    <CollectionView ItemsSource="{Binding Images}" 
+                                    
+                                    IsVisible="{Binding Images.Count, Converter={StaticResource SomeIntToBoolConverter}}">
+                        <CollectionView.ItemTemplate>  
+                            <DataTemplate>  
+                                <Image Source="{Binding ., Converter={StaticResource ByteArrayToImageSourceConverter}}" HeightRequest="180"/>  
+                            </DataTemplate>  
+                        </CollectionView.ItemTemplate>  
+                    </CollectionView>  
+                </StackLayout>
+            </ScrollView>
+            <!-- Bottom Navigation Bar -->  
+            <Grid Grid.Row="1" BackgroundColor="{StaticResource White}" HeightRequest="56">  
+                <Grid.ColumnDefinitions>  
+                    <ColumnDefinition Width="*" />  
+                    <ColumnDefinition Width="*" />  
+                    <ColumnDefinition Width="*" />  
+                    <ColumnDefinition Width="*" />  
+                    <ColumnDefinition Width="*" /> <!-- Added for share icon -->
+                </Grid.ColumnDefinitions>  
+                <ImageButton Source="camera_icon.png"  
+                             Command="{Binding InsertImageCommand}"  
+                             Grid.Column="0"  
+                             HorizontalOptions="Center"  
+                             VerticalOptions="Center"  
+                             HeightRequest="25"  
+                             WidthRequest="25"/>  
+                <ImageButton Source="alarm_icon.png"  
+                             Clicked="AlarmButton_Clicked"
+                             Grid.Column="1"  
+                             HorizontalOptions="Center"  
+                             VerticalOptions="Center"  
+                             HeightRequest="25"  
+                             WidthRequest="25"/>
+                <ImageButton Source="delete_icon.png"  
+                             Command="{Binding DeleteNoteCommand}"  
+                             IsEnabled="{Binding IsExistingNote}"  
+                             Grid.Column="2"  
+                             HorizontalOptions="Center"  
+                             VerticalOptions="Center"  
+                             HeightRequest="25"  
+                             WidthRequest="25"/>
+                <ImageButton Source="share_icon.png"  
+                             Command="{Binding ShareNoteCommand}"  
+                             Grid.Column="3"  
+                             HorizontalOptions="Center"  
+                             VerticalOptions="Center"  
+                             HeightRequest="25"  
+                             WidthRequest="25"/>
+                <ImageButton Source="more_icon.png"  
+                             Command="{Binding MoreCommand}"  
+                             Grid.Column="4"  
+                             HorizontalOptions="Center"  
+                             VerticalOptions="Center"  
+                             HeightRequest="25"  
+                             WidthRequest="25"/>
+            </Grid>  
+        </Grid>
+        <!-- Overlay: Reminder Picker -->
+        <ContentView IsVisible="{Binding IsReminderPickerVisible}" 
+                     BackgroundColor="#80000080"
+                     HorizontalOptions="Fill"
+                     VerticalOptions="Fill"
+                     ZIndex="1">
+            <Frame Padding="20" BackgroundColor="Black" CornerRadius="12" 
+                   HorizontalOptions="Center" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Set Reminder" FontAttributes="Bold" FontSize="18"/>
+                    <DatePicker Date="{Binding SelectedReminderDate}" MinimumDate="{x:Static sys:DateTime.Today}" />
+                    <TimePicker Time="{Binding SelectedReminderTime}" />
+                    <Button Text="Set" Command="{Binding ConfirmReminderCommand}" />
+                    <Button Text="Cancel" Command="{Binding CancelReminderCommand}" />
+                </VerticalStackLayout>
+            </Frame>
+        </ContentView>
+    </Grid>
 </ContentPage>

@@ -9,6 +9,8 @@ using NotesApp.Database;
 using System.IO;
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.Media;
+using Plugin.LocalNotification;
+using Plugin.LocalNotification.AndroidOption;
 
 namespace NotesApp.ViewModels
 {
@@ -51,6 +53,15 @@ namespace NotesApp.ViewModels
         [ObservableProperty]
         private ObservableCollection<byte[]> images = new();
 
+        [ObservableProperty]
+        private bool isReminderPickerVisible;
+
+        [ObservableProperty]
+        private DateTime selectedReminderDate = DateTime.Today;
+
+        [ObservableProperty]
+        private TimeSpan selectedReminderTime = DateTime.Now.TimeOfDay;
+
         private readonly Stack<NoteState> _undoStack = new();
         private readonly Stack<NoteState> _redoStack = new();
 
@@ -66,6 +77,7 @@ namespace NotesApp.ViewModels
         public IAsyncRelayCommand PickImagesCommand { get; }
         public IAsyncRelayCommand DeleteNoteCommand { get; }
         public IAsyncRelayCommand ShareNoteCommand { get; }
+        public IAsyncRelayCommand SetReminderCommand { get; }
 
         public IRelayCommand BackCommand { get; }
         public IRelayCommand UndoCommand { get; }
@@ -73,6 +85,8 @@ namespace NotesApp.ViewModels
         public IRelayCommand InsertImageCommand { get; }
         public IRelayCommand AlarmCommand { get; }
         public IRelayCommand MoreCommand { get; }
+        public IRelayCommand ConfirmReminderCommand { get; }
+        public IRelayCommand CancelReminderCommand { get; }
 
         // For displaying inserted images
         public ObservableCollection<byte[]> InsertedImages { get; } = new();
@@ -103,6 +117,8 @@ namespace NotesApp.ViewModels
             InsertImageCommand = new RelayCommand(OnInsertImage);
             AlarmCommand = new RelayCommand(OnAlarm);
             MoreCommand = new RelayCommand(OnMore);
+            ConfirmReminderCommand = new RelayCommand(OnConfirmReminder);
+            CancelReminderCommand = new RelayCommand(() => IsReminderPickerVisible = false);
             DeleteNoteCommand = new AsyncRelayCommand(DeleteNoteAsync, () => IsExistingNote);
             ShareNoteCommand = new AsyncRelayCommand(ShareNoteAsync);
             Images.CollectionChanged += (s, e) => PushCurrentStateToUndoStack();
@@ -393,8 +409,43 @@ namespace NotesApp.ViewModels
             // else: Cancel, do nothing
         }
 
-        private void OnAlarm() { }
+        private void OnAlarm()
+        {
+            IsReminderPickerVisible = true;
+        }
+
+        private void OnConfirmReminder()
+        {
+            var reminderDateTime = SelectedReminderDate.Date + SelectedReminderTime;
+            SetReminder(reminderDateTime);
+            IsReminderPickerVisible = false;
+        }
+
         private void OnMore() { }
+
+        public void SetReminder(DateTime reminderDateTime)
+        {
+            if (reminderDateTime > DateTime.Now)
+            {
+                Note.ReminderTime = reminderDateTime;
+                var notification = new Plugin.LocalNotification.NotificationRequest
+                {
+                    NotificationId = Note.Id != 0 ? Note.Id : new Random().Next(10000, 99999),
+                    Title = string.IsNullOrWhiteSpace(Note.Title) ? "Note Reminder" : Note.Title,
+                    Description = Note.Content,
+                    Schedule = new Plugin.LocalNotification.NotificationRequestSchedule
+                    {
+                        NotifyTime = reminderDateTime
+                    }
+                };
+                Plugin.LocalNotification.LocalNotificationCenter.Current.Show(notification);
+                Shell.Current.DisplayAlert("Reminder Set", $"You'll be notified at {reminderDateTime:g}", "OK");
+            }
+            else
+            {
+                Shell.Current.DisplayAlert("Invalid Time", "Please select a future time.", "OK");
+            }
+        }
 
         // Helper for comparing byte arrays
         private class ByteArrayComparer : IEqualityComparer<byte[]>

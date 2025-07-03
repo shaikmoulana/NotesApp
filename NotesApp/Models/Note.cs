@@ -35,4 +35,5 @@ public partial class Note : ObservableObject
 
     [Ignore]
     public string FirstLine => Content?.Split('\n').FirstOrDefault() ?? string.Empty;
+    public DateTime? ReminderTime { get; set; }
 }

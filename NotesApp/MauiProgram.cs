@@ -4,6 +4,8 @@ using NotesApp.ViewModels;
 using NotesApp.Views;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Storage;
+using Plugin.LocalNotification;
+using CommunityToolkit.Maui;
 
 public static class MauiProgram
 {
@@ -11,7 +13,9 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder
-            .UseMauiApp<App>();
+            .UseMauiApp<App>()
+            .UseLocalNotification()
+            .UseMauiCommunityToolkit(); // <-- Add this line
 
         // Use a single, consistent database file name
         builder.Services.AddSingleton<NotesDatabase>(provider =>
