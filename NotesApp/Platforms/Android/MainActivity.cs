@@ -2,6 +2,7 @@
 using Android.Content.PM;
 using Android.OS;
 using Android.Views;
+using Android;
 
 namespace NotesApp
 {
@@ -18,7 +19,15 @@ namespace NotesApp
                 Window.SetStatusBarColor(Android.Graphics.Color.Black);
                 //Window.DecorView.SystemUiFlags = SystemUiFlags.LayoutStable | SystemUiFlags.LayoutFullscreen;
             }
+
+            // Request notification permission for Android Tiramisu and above
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu)
+            {
+                if (CheckSelfPermission(Manifest.Permission.PostNotifications) != Permission.Granted)
+                {
+                    RequestPermissions(new[] { Manifest.Permission.PostNotifications }, 0);
+                }
+            }
         }
     }
 }
-   
