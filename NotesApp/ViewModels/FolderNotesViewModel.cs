@@ -42,7 +42,7 @@ namespace NotesApp.ViewModels
         public async void ApplyQueryAttributes(IDictionary<string, object> query)
         {
             // Handle folderId (case-sensitive, always use "folderId")
-            if (query.TryGetValue("folderId", out var folderIdObj))
+            if (query.TryGetValue("FolderId", out var folderIdObj))
             {
                 if (folderIdObj is int folderId)
                 {

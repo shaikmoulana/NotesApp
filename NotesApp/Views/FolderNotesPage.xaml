@@ -13,22 +13,46 @@
                    Margin="10,10,10,0"/>
 
         <!-- Notes list for the folder -->
-        <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding Notes}"
-                        SelectionMode="Single"
-                        SelectedItem="{Binding SelectedNote, Mode=TwoWay}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Frame Padding="10" Margin="5">
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                            <Label Grid.Column="0" Grid.Row="0" Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
-                            <Label Grid.Column="0" Grid.Row="1" Text="{Binding Content}" FontSize="16" LineBreakMode="TailTruncation"/>
-                            <!-- Add more fields as needed -->
-                        </Grid>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+       <ScrollView Grid.Row="1">
+            <StackLayout>
+                <CollectionView ItemsSource="{Binding Notes}" SelectionMode="Single">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame Padding="10" Margin="5">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                    <!-- Title -->
+                                    <Label Grid.Column="0" Grid.Row="0" Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
+                                    <!-- Image (right side, only if present) -->
+                                    <Image Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
+                                   Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                   HeightRequest="60"
+                                   WidthRequest="60"
+                                   IsVisible="{Binding HasImage}"
+                                   Margin="10,0,0,0"
+                                   VerticalOptions="Start"/>
+                                    <Image Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
+                                   Source="{Binding FirstImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                   HeightRequest="60"
+                                   WidthRequest="60"
+                                   IsVisible="{Binding FirstImage, Converter={StaticResource NullToBoolConverter}}"
+                                   Margin="10,0,0,0"
+                                   VerticalOptions="Start"/>
+                                    <!-- First line of content -->
+                                    <Label Grid.Column="0" Grid.Row="1" Text="{Binding FirstLine}" FontSize="16"/>
+                                    <!-- Time below content -->
+                                    <Label Grid.Column="0" Grid.Row="2" Text="{Binding CreatedTime, StringFormat='{}{0:G}'}" FontSize="12"/>
+                                </Grid>
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotesViewModel}}, Path=NoteSelectedCommand}"
+                                CommandParameter="{Binding .}" />
+                                </Frame.GestureRecognizers>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+        </ScrollView>
 
         <!-- Bottom Navigation Bar -->
         <Grid Grid.Row="2" HeightRequest="56">
