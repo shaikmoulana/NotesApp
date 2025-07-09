@@ -16,6 +16,7 @@
     </PackageReference>
     <PackageReference Include="NSwag.AspNetCore" Version="14.4.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="8.1.4" />
+    <PackageReference Include="CommunityToolkit.Maui" Version="8.0.0" />
   </ItemGroup>
 
 </Project>

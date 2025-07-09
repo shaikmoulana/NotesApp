@@ -26,6 +26,7 @@ namespace NotesApp.ViewModels
         public RelayCommand AddNoteCommand { get; }
         public RelayCommand HomeCommand { get; }
         public RelayCommand FolderCommand { get; }
+        public IRelayCommand<Note> NoteSelectedCommand { get; }
 
         public FolderNotesViewModel(NotesDatabase database)
         {
@@ -33,6 +34,7 @@ namespace NotesApp.ViewModels
             AddNoteCommand = new RelayCommand(OnAddNote);
             HomeCommand = new RelayCommand(OnHome);
             FolderCommand = new RelayCommand(OnFolder);
+            NoteSelectedCommand = new RelayCommand<Note>(OnNoteSelected);
         }
         public async Task ReloadNotesIfPossible()
         {
@@ -82,6 +84,16 @@ namespace NotesApp.ViewModels
                 Shell.Current.GoToAsync("CreateOrEditNotePage", true, navParams);
                 SelectedNote = null;
             }
+        }
+
+        private async void OnNoteSelected(Note selectedNote)
+        {
+            if (selectedNote == null)
+                return;
+
+            // Pass the note as a navigation parameter
+            //await Shell.Current.GoToAsync($"///CreateOrEditNotePage?noteId={selectedNote.Id}");
+            await Shell.Current.GoToAsync($"{nameof(CreateOrEditNotePage)}?noteId={selectedNote.Id}");
         }
 
         private async void OnAddNote()

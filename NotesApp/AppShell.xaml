@@ -12,6 +12,8 @@
         Route="NotesPage"
         ContentTemplate="{DataTemplate views:NotesPage}" />
     <ShellContent Route="FoldersPage" ContentTemplate="{DataTemplate views:FoldersPage}" />
-    <ShellContent Route="FolderNotesPage" ContentTemplate="{DataTemplate views:FolderNotesPage}" />
+    <!-- REMOVE this line -->
+    <!-- <ShellContent Route="FolderNotesPage" ContentTemplate="{DataTemplate views:FolderNotesPage}" /> -->
+
 
 </Shell>

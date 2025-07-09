@@ -28,4 +28,17 @@ public class NotesDatabase
 
     public Task<List<Note>> GetNotesByFolderAsync(int folderId) =>
         _database.Table<Note>().Where(n => n.FolderId == folderId).ToListAsync();
+
+    public async Task DeleteFolderAndNotesAsync(int folderId)
+    {
+        // Delete notes in the folder
+        var notes = await GetNotesByFolderAsync(folderId);
+        foreach (var note in notes)
+            await DeleteNoteAsync(note);
+
+        // Delete the folder itself
+        var folder = await _database.Table<Folder>().Where(f => f.Id == folderId).FirstOrDefaultAsync();
+        if (folder != null)
+            await _database.DeleteAsync(folder);
+    }
 }

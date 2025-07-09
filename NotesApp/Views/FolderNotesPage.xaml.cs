@@ -10,7 +10,7 @@ public partial class FolderNotesPage : ContentPage
         BindingContext = viewModel;
     }
 
-    protected override async void OnAppearing()
+    /*protected override async void OnAppearing()
     {
         base.OnAppearing();
         if (BindingContext is FolderNotesViewModel vm)
@@ -18,5 +18,5 @@ public partial class FolderNotesPage : ContentPage
             // Only reload if folderId is set
             await vm.ReloadNotesIfPossible();
         }
-    }
+    }*/
 }

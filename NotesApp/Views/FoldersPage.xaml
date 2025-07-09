@@ -1,7 +1,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:NotesApp.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NotesApp.Views.FoldersPage"
+             x:Name="FoldersPageRoot"
              Title="Folders">
     <Grid>
         <Grid.RowDefinitions>
@@ -11,14 +13,25 @@
         <CollectionView ItemsSource="{Binding Folders}" SelectionMode="None" Grid.Row="0">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Frame Padding="10" Margin="5">
-                        <Label Text="{Binding Name}" FontSize="20"/>
-                        <Frame.GestureRecognizers>
-                            <TapGestureRecognizer
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FoldersViewModel}}, Path=FolderTappedCommand}"
-                                CommandParameter="{Binding .}" />
-                        </Frame.GestureRecognizers>
-                    </Frame>
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem
+                                    Text="Delete"
+                                    BackgroundColor="Red"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FoldersViewModel}}, Path=DeleteFolderCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Frame Padding="10" Margin="5">
+                            <Label Text="{Binding Name}" FontSize="20"/>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer
+            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FoldersViewModel}}, Path=FolderTappedCommand}"
+            CommandParameter="{Binding .}" />
+                            </Frame.GestureRecognizers>
+                        </Frame>
+                    </SwipeView>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

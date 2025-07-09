@@ -28,7 +28,8 @@ namespace NotesApp.ViewModels
                     { "FolderId", value.Id },
                     { "FolderName", value.Name }
                 };
-                Shell.Current.GoToAsync("///FolderNotesPage", true, navParams);
+                // Shell.Current.GoToAsync("///FolderNotesPage", true, navParams);
+                Shell.Current.GoToAsync("FolderNotesPage", true, navParams);
                 SelectedFolder = null;
             }
         }
@@ -38,6 +39,8 @@ namespace NotesApp.ViewModels
         public IRelayCommand HomeCommand { get; }
         public IRelayCommand FolderCommand { get; }
         public IRelayCommand<Folder> FolderTappedCommand { get; }
+        public IRelayCommand<Folder> DeleteFolderCommand { get; }
+        public IRelayCommand<Folder> ShowFolderMenuCommand { get; }
 
         public FoldersViewModel(NotesDatabase database)
         {
@@ -47,6 +50,8 @@ namespace NotesApp.ViewModels
             HomeCommand = new RelayCommand(OnHome);
             FolderCommand = new RelayCommand(OnFolder);
             FolderTappedCommand = new RelayCommand<Folder>(OnFolderTapped);
+            DeleteFolderCommand = new AsyncRelayCommand<Folder>(DeleteFolderAsync);
+            ShowFolderMenuCommand = new AsyncRelayCommand<Folder>(ShowFolderMenuAsync);
         }
 
         public async Task LoadFoldersAsync()
@@ -96,8 +101,34 @@ namespace NotesApp.ViewModels
                     { "FolderId", folder.Id },
                     { "FolderName", folder.Name }
                 };
-                Shell.Current.GoToAsync("///FolderNotesPage", true, navParams);
+                //Shell.Current.GoToAsync("///FolderNotesPage", true, navParams);
+                Shell.Current.GoToAsync("FolderNotesPage", true, navParams);
+
             }
+        }
+
+        private async Task DeleteFolderAsync(Folder folder)
+        {
+            if (folder == null) return;
+
+            bool confirm = await Shell.Current.DisplayAlert(
+                "Delete Folder",
+                $"Are you sure you want to delete the folder '{folder.Name}' and all its notes?",
+                "Delete", "Cancel");
+
+            if (!confirm) return;
+
+            await _database.DeleteFolderAndNotesAsync(folder.Id);
+            Folders.Remove(folder);
+        }
+
+        private async Task ShowFolderMenuAsync(Folder folder)
+        {
+            string action = await Shell.Current.DisplayActionSheet(
+                $"Folder: {folder.Name}", "Cancel", null, "Delete");
+
+            if (action == "Delete")
+                await DeleteFolderAsync(folder);
         }
     }
 }
