@@ -19,7 +19,7 @@
                                 <SwipeItem
                                     Text="Delete"
                                     BackgroundColor="Red"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FoldersViewModel}}, Path=DeleteFolderCommand}"
+                                    Command="{Binding BindingContext.DeleteFolderCommand, Source={x:Reference FoldersPageRoot}}"
                                     CommandParameter="{Binding .}" />
                             </SwipeItems>
                         </SwipeView.RightItems>
@@ -27,8 +27,9 @@
                             <Label Text="{Binding Name}" FontSize="20"/>
                             <Frame.GestureRecognizers>
                                 <TapGestureRecognizer
-            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FoldersViewModel}}, Path=FolderTappedCommand}"
-            CommandParameter="{Binding .}" />
+    Command="{Binding BindingContext.FolderTappedCommand, Source={x:Reference FoldersPageRoot}}"
+    CommandParameter="{Binding .}" />
+
                             </Frame.GestureRecognizers>
                         </Frame>
                     </SwipeView>

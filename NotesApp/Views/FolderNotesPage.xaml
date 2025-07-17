@@ -4,8 +4,15 @@
              xmlns:shell="clr-namespace:Microsoft.Maui.Controls;assembly=Microsoft.Maui.Controls"
              xmlns:vm="clr-namespace:NotesApp.ViewModels"
              x:Class="NotesApp.Views.FolderNotesPage"
+             xmlns:converters="clr-namespace:NotesApp.Converters"
              Shell.NavBarIsVisible="True"
-             Title="{Binding FolderName}">
+             Title="FolderNotesPage">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:SomeIntToBoolConverter x:Key="SomeIntToBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
     <Grid RowDefinitions="Auto,*,Auto">
         <!-- Optional: SearchBar for filtering notes in the folder -->
         <SearchBar Grid.Row="0"
@@ -26,19 +33,19 @@
                                     <Label Grid.Column="0" Grid.Row="0" Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
                                     <!-- Image (right side, only if present) -->
                                     <Image Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
-                                   Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}"
-                                   HeightRequest="60"
-                                   WidthRequest="60"
-                                   IsVisible="{Binding HasImage}"
-                                   Margin="10,0,0,0"
-                                   VerticalOptions="Start"/>
+                           Source="{Binding Image, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                           HeightRequest="60"
+                           WidthRequest="60"
+                           IsVisible="{Binding HasImage}"
+                           Margin="10,0,0,0"
+                           VerticalOptions="Start"/>
                                     <Image Grid.Column="1" Grid.Row="0" Grid.RowSpan="3"
-                                   Source="{Binding FirstImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
-                                   HeightRequest="60"
-                                   WidthRequest="60"
-                                   IsVisible="{Binding FirstImage, Converter={StaticResource NullToBoolConverter}}"
-                                   Margin="10,0,0,0"
-                                   VerticalOptions="Start"/>
+                           Source="{Binding FirstImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                           HeightRequest="60"
+                           WidthRequest="60"
+                           IsVisible="{Binding FirstImage, Converter={StaticResource NullToBoolConverter}}"
+                           Margin="10,0,0,0"
+                           VerticalOptions="Start"/>
                                     <!-- First line of content -->
                                     <Label Grid.Column="0" Grid.Row="1" Text="{Binding FirstLine}" FontSize="16"/>
                                     <!-- Time below content -->
@@ -46,8 +53,8 @@
                                 </Grid>
                                 <Frame.GestureRecognizers>
                                     <TapGestureRecognizer
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FolderNotesViewModel}}, Path=NoteSelectedCommand}"
-                                CommandParameter="{Binding .}" />
+                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FolderNotesViewModel}}, Path=NoteSelectedCommand}"
+                        CommandParameter="{Binding .}" />
                                 </Frame.GestureRecognizers>
                             </Frame>
                         </DataTemplate>

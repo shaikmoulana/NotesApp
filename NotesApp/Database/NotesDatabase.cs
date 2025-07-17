@@ -1,5 +1,6 @@
 ﻿using NotesApp.Models;
 using SQLite;
+using System.Diagnostics;
 
 namespace NotesApp.Database;
 
@@ -10,8 +11,20 @@ public class NotesDatabase
     public NotesDatabase(string dbPath)
     {
         _database = new SQLiteAsyncConnection(dbPath);
-        _database.CreateTableAsync<Note>().Wait();
-        _database.CreateTableAsync<Folder>().Wait();
+    }
+
+    public async Task InitializeAsync()
+    {
+        try
+        {
+            await _database.CreateTableAsync<Note>();
+            await _database.CreateTableAsync<Folder>();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine("DB Initialization Error: " + ex.Message);
+            throw;
+        }
     }
 
     public Task<List<Note>> GetNotesAsync() => _database.Table<Note>().OrderByDescending(n => n.CreatedTime).ToListAsync();

@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using NotesApp.Database;
 using NotesApp.Models;
+using NotesApp.Views;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -92,7 +93,7 @@ namespace NotesApp.ViewModels
             await Shell.Current.GoToAsync("///FoldersPage");
         }
 
-        private void OnFolderTapped(Folder? folder)
+        private async void OnFolderTapped(Folder? folder)
         {
             if (folder != null)
             {
@@ -102,8 +103,15 @@ namespace NotesApp.ViewModels
                     { "FolderName", folder.Name }
                 };
                 //Shell.Current.GoToAsync("///FolderNotesPage", true, navParams);
-                Shell.Current.GoToAsync("FolderNotesPage", true, navParams);
-
+                //Shell.Current.GoToAsync("FolderNotesPage", true, navParams);
+                try
+                {
+                    await Shell.Current.GoToAsync(nameof(FolderNotesPage), true, navParams);
+                }
+                catch (Exception ex)
+                {
+                    await Shell.Current.DisplayAlert("Navigation Error", ex.Message, "OK");
+                }
             }
         }
 

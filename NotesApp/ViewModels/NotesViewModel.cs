@@ -44,7 +44,14 @@ public partial class NotesViewModel : BaseViewModel
     private async void OnAddNote()
     {
         //await Shell.Current.GoToAsync("///CreateOrEditNotePage");
-        await Shell.Current.GoToAsync(nameof(CreateOrEditNotePage));
+        try
+        {
+            await Shell.Current.GoToAsync(nameof(CreateOrEditNotePage));
+        }
+        catch (Exception ex)
+        {
+            await Application.Current.MainPage.DisplayAlert("Navigation Error", ex.Message, "OK");
+        }
     }
 
     private async Task LoadNotesAsync()

@@ -8,7 +8,9 @@ namespace NotesApp
         {
             InitializeComponent();
             Routing.RegisterRoute(nameof(CreateOrEditNotePage), typeof(CreateOrEditNotePage));
-            Routing.RegisterRoute("FolderNotesPage", typeof(FolderNotesPage));
+            //Routing.RegisterRoute("FolderNotesPage", typeof(FolderNotesPage));
+            Routing.RegisterRoute(nameof(FolderNotesPage), typeof(FolderNotesPage));
+
 
         }
     }

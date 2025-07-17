@@ -1,9 +1,13 @@
 using NotesApp.ViewModels;
 
 namespace NotesApp.Views;
-
+[QueryProperty(nameof(FolderId), "FolderId")]
+[QueryProperty(nameof(FolderName), "FolderName")]
 public partial class FolderNotesPage : ContentPage
 {
+    public int FolderId { get; set; }
+    public string FolderName { get; set; }
+
     public FolderNotesPage(FolderNotesViewModel viewModel)
     {
         InitializeComponent();

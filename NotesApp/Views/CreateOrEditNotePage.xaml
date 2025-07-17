@@ -6,7 +6,8 @@
     <ContentPage.Resources>  
         <ResourceDictionary>  
             <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter" />  
-            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />  
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+            <converters:SomeIntToBoolConverter x:Key="SomeIntToBoolConverter" />
         </ResourceDictionary>  
     </ContentPage.Resources>  
     <ContentPage.ToolbarItems>

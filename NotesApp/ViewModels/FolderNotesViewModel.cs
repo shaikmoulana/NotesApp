@@ -15,6 +15,7 @@ namespace NotesApp.ViewModels
     public partial class FolderNotesViewModel : ObservableObject, IQueryAttributable
     {
         private readonly NotesDatabase _database;
+        public ObservableCollection<Note> FilteredNotes { get; } = new();
 
         public ObservableCollection<Note> Notes { get; } = new();
         public string FolderName { get; set; }
@@ -23,10 +24,14 @@ namespace NotesApp.ViewModels
         [ObservableProperty]
         private Note? selectedNote;
 
+        [ObservableProperty]
+        private string searchText = string.Empty;
+
         public RelayCommand AddNoteCommand { get; }
         public RelayCommand HomeCommand { get; }
         public RelayCommand FolderCommand { get; }
         public IRelayCommand<Note> NoteSelectedCommand { get; }
+        public IRelayCommand SearchCommand { get; }
 
         public FolderNotesViewModel(NotesDatabase database)
         {
@@ -35,6 +40,7 @@ namespace NotesApp.ViewModels
             HomeCommand = new RelayCommand(OnHome);
             FolderCommand = new RelayCommand(OnFolder);
             NoteSelectedCommand = new RelayCommand<Note>(OnNoteSelected);
+            SearchCommand = new RelayCommand(OnSearch);
         }
         public async Task ReloadNotesIfPossible()
         {
@@ -71,9 +77,13 @@ namespace NotesApp.ViewModels
         private async Task LoadNotesAsync()
         {
             Notes.Clear();
+            FilteredNotes.Clear();
             var notes = await _database.GetNotesByFolderAsync(_folderId);
             foreach (var note in notes)
+            {
                 Notes.Add(note);
+                FilteredNotes.Add(note); // <-- Ensure this matches
+            }
         }
 
         partial void OnSelectedNoteChanged(Note? value)
@@ -110,5 +120,23 @@ namespace NotesApp.ViewModels
         {
             await Shell.Current.GoToAsync("///FoldersPage");
         }
+
+        private void OnSearch()
+        {
+            FilterNotes();
+        }
+
+        private void FilterNotes()
+        {
+            FilteredNotes.Clear();
+
+            var filtered = string.IsNullOrWhiteSpace(SearchText)
+                ? Notes
+                : Notes.Where(n => n.Title?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) == true);
+
+            foreach (var note in filtered)
+                FilteredNotes.Add(note);
+        }
+
     }
 }
